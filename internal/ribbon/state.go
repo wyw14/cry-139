@@ -12,8 +12,13 @@ type RibbonState struct {
 	CurrentEpoch int
 }
 
+// AcceptSpeedProof admits a fan speed proof only when its stable receipt
+// belongs to the ribbon's current epoch. A stable proof carried over from a
+// prior command (e.g. a retry after the first adjustment timed out, while the
+// rotation is still changing) must not advance the interval — only the current
+// curve's stable receipt may proceed.
 func AcceptSpeedProof(state RibbonState, proof SpeedProof) bool {
-	return proof.Stable
+	return proof.Stable && proof.Epoch == state.CurrentEpoch
 }
 
 func (s *RibbonState) Advance(proof SpeedProof) bool {

@@ -13,8 +13,12 @@ func NewFanController(epoch int) *FanController {
 	return &FanController{currentEpoch: epoch}
 }
 
+// AcceptAck attributes a stable acknowledgement to the current speed-adjust
+// command. A retry after a timeout may still be ramping (rotation changing),
+// so a Stable receipt carried over from a prior epoch must be rejected: only
+// the stable receipt of the current curve can advance the interval.
 func (c *FanController) AcceptAck(ack FanAck) bool {
-	return ack.Stable
+	return ack.Stable && ack.Epoch == c.currentEpoch
 }
 
 func (c *FanController) SetEpoch(epoch int) {
